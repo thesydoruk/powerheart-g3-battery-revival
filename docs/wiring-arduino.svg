@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 430" font-family="Arial, Helvetica, sans-serif" font-size="15">
+  <rect width="900" height="430" fill="#ffffff"/>
+  <text x="20" y="30" font-size="20" font-weight="bold" fill="#111">Arduino to battery memory chip (battery OUT of the AED)</text>
+
+  <!-- Arduino -->
+  <rect x="40" y="70" width="220" height="250" rx="8" fill="#e3f0ff" stroke="#0b5aa5" stroke-width="3"/>
+  <text x="150" y="100" text-anchor="middle" font-size="18" font-weight="bold" fill="#0b5aa5">Arduino Uno / Nano</text>
+  <text x="150" y="120" text-anchor="middle" fill="#0b5aa5">5 V, powered from USB</text>
+  <rect x="246" y="160" width="28" height="20" fill="#0b5aa5"/><text x="236" y="175" text-anchor="end" fill="#111">+5V</text>
+  <rect x="246" y="220" width="28" height="20" fill="#0b5aa5"/><text x="236" y="235" text-anchor="end" fill="#111">D2</text>
+  <rect x="246" y="280" width="28" height="20" fill="#0b5aa5"/><text x="236" y="295" text-anchor="end" fill="#111">GND</text>
+
+  <!-- battery board -->
+  <rect x="610" y="70" width="250" height="250" rx="8" fill="#fff4e0" stroke="#8a5a00" stroke-width="3"/>
+  <text x="735" y="100" text-anchor="middle" font-size="18" font-weight="bold" fill="#8a5a00">Battery board</text>
+  <text x="735" y="120" text-anchor="middle" fill="#8a5a00" font-size="13">out of the AED</text>
+  <rect x="596" y="220" width="28" height="20" fill="#c79a00"/><text x="634" y="235" fill="#111">DQ  (chip pin 2)</text>
+  <rect x="596" y="280" width="28" height="20" fill="#1c8a2c"/><text x="634" y="295" fill="#111">GND (battery minus)</text>
+  <text x="634" y="175" fill="#111">VDD (chip pin 3,</text>
+  <text x="634" y="193" fill="#111">the "+5V" contact)</text>
+
+  <!-- wires -->
+  <line x1="274" y1="230" x2="596" y2="230" stroke="#c79a00" stroke-width="4"/>
+  <line x1="274" y1="290" x2="596" y2="290" stroke="#1c8a2c" stroke-width="4"/>
+  <!-- pull-up -->
+  <line x1="274" y1="170" x2="596" y2="170" stroke="#d33" stroke-width="4"/>
+  <circle cx="400" cy="170" r="5" fill="#d33"/>
+  <rect x="596" y="160" width="28" height="20" fill="#d33"/>
+  <line x1="400" y1="170" x2="400" y2="185" stroke="#111" stroke-width="3"/>
+  <rect x="388" y="185" width="24" height="30" fill="#fff" stroke="#111" stroke-width="3"/>
+  <line x1="400" y1="215" x2="400" y2="230" stroke="#111" stroke-width="3"/>
+  <circle cx="400" cy="230" r="5" fill="#c79a00"/>
+  <text x="420" y="205" fill="#111">4.7 kΩ pull-up</text>
+  <text x="300" y="222" fill="#8a6a00">data (1-Wire)</text>
+  <text x="300" y="282" fill="#1c6a2c">ground</text>
+
+  <text x="40" y="360" fill="#111">• Three wires: +5V to the chip supply, D2 to DQ, GND to GND. The pull-up goes between D2 and +5V.</text>
+  <text x="40" y="382" fill="#111">• Write the chip only while the battery is out of the AED (the AED rewrites its cached data on lid events).</text>
+  <text x="40" y="404" fill="#b00">• Remove the Arduino wires afterwards: an unpowered Arduino on DQ makes the AED fail to read the chip.</text>
+</svg>

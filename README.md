@@ -1,0 +1,146 @@
+# Powerheart G3 battery revival
+
+How to bring a Cardiac Science **Powerheart G3 / G3 Plus** AED battery pack back to life after replacing its cells:
+the memory chip inside the pack is rewritten with an Arduino so that the AED accepts the pack again.
+
+Replacement packs now cost about as much as the AED itself did a few years ago. The cells inside are ordinary; what makes
+the AED reject a rebuilt pack is a few bytes in a small memory chip. This repository documents those bytes.
+
+Українською: [README.uk.md](README.uk.md)
+
+> **Read this first.** An AED is a life-saving device. A rebuilt battery is not certified by anyone, and a mistake with
+> lithium cells can start a fire. Everything here is the result of experiments on **one** unit and is shared as-is,
+> with no guarantee. Use it at your own risk, test the device after the rebuild, and keep checking its self-test results.
+
+## What this was tested on
+
+| | |
+|---|---|
+| AED | Powerheart G3 Plus, model 9390, firmware G4.67 |
+| Battery | AMCO AM9146-2 (replacement for Cardiac Science 9146), 12 V 7.5 Ah LiSO₂ |
+| Chip in the pack | TO-92, marked "DS2431", but it speaks the **Dallas DS2434** protocol (no 64-bit ROM) |
+| New cells | 9 × Sony US18650VTC6 (3000 mAh, 15 A), 3S3P: 9.0–12.6 V, 9 Ah |
+| BMS | 3S 20 A Li-ion board with balancing (WH-375 type), in the discharge path |
+| Charger | 12.6 V CC/CV |
+
+Other packs may carry a different chip. The AED first probes for a chip with a 64-bit ROM and only then falls back to the
+DS2434 protocol, so newer original packs probably use another chip type. Run the `o` command of the sketch: if you get a
+valid ROM code instead of `FF FF FF FF FF FF FF FF`, your chip is not a DS2434 and this recipe does not apply as written.
+
+## What is verified and what is not
+
+- Verified: with the chip state below the AED stops reporting "battery low" (error `0x32`, "Test 7 failed" in the
+  self-test report) at lid-open self-tests, with the pack at 12.0 V and at 12.6 V.
+- Verified: the capacity model, the field meanings marked ✓ in [docs/CHIP_MAP.md](docs/CHIP_MAP.md).
+- Not yet observed: the weekly and monthly self-tests (which charge the capacitor) with the new chip state, and long-term
+  behaviour. Check the AED self-test history after a week and after a month.
+
+## The key finding
+
+Page NV2 of the chip holds three usage counters and a **battery status byte** (address `26h`).
+The AED accepted the pack only with **status = `0xFF`** and zeroed counters. With `0x10`, `0x12`, `0x14`, `0x18`, `0x30`,
+`0x50`, `0x90` it kept reporting "battery low" even though it calculated 100 % remaining capacity; with `0x00` it treats
+the battery as fully depleted and goes silent.
+
+## Recipe
+
+### 1. Replace the cells
+
+Open the pack and replace the cells. Either fit four fresh LiSO₂ D cells (as original, non-rechargeable), or build a
+rechargeable pack. The example used here is nine Sony US18650VTC6 cells in 3S3P with a 3S 20 A balancing BMS (WH-375 type), which
+handles all protection (there is no separate fuse):
+
+![Li-ion pack](docs/pack-li-ion.svg)
+
+Keep the original battery board with its chip and contacts. How the board talks to the AED:
+
+![Battery signals](docs/battery-board.svg)
+
+### 2. Connect the Arduino
+
+Uno or Nano, 5 V. Install the **OneWire** library and flash [arduino/ds2434_tool](arduino/ds2434_tool/ds2434_tool.ino).
+The battery must be **out of the AED**. In the AED the chip is powered by the +5 V the AED puts on the fourth contact;
+on the bench the Arduino has to supply those 5 V to the chip (VDD, pin 3).
+
+![Arduino wiring](docs/wiring-arduino.svg)
+
+### 3. Back up the chip
+
+Open the serial monitor at **9600 baud** (line ending: newline) and send `d`. Save the whole output: it is your only way back.
+Send `o` as well: a DS2434 answers the ROM probe with all `FF`.
+
+With Python and `pyserial` (`pip install pyserial`) a script does it for you. It saves NV1, NV2 and the full log to
+`backups/<timestamp>.txt`:
+
+```
+python tools/backup.py COM7
+```
+
+### 4. Write the "new battery" state
+
+Send these four commands one by one. Each write prints the page it read back and `VERIFY OK`.
+
+```
+u
+w1 C8 28 00 00 4C 1D 98 3A 6D 01 38 04 18 0A 08 20 FF FF 4C 1D 14 1A 0C 07
+l
+w2 00 00 00 00 00 00 FF 00
+```
+
+- `u` unlocks page NV1, `l` locks it again.
+- `w1` writes NV1. The last four bytes are the "date in service": `14` = century 20, then year, month, day as plain
+  binary bytes (`14 1A 0C 07` = 2026-12-07). Put your own date there. If your backup shows different values in bytes
+  `00–0F`, keeping your own factory values there is reasonable; what matters is described in the chip map.
+- `w2` writes NV2: zero charges, zero minutes, zero days, **status `FF`**, zero seconds.
+
+The same with a script. It reads the chip, saves a backup, shows what it is going to write, asks for confirmation,
+writes and verifies:
+
+```
+python tools/flash.py COM7
+```
+
+By default it patches the chip's own content: bytes `00–11` stay as they are, remaining capacity becomes the initial
+capacity, the date in service becomes today, NV2 becomes zero counters with status `FF`. Other modes:
+
+```
+python tools/flash.py COM7 --reference
+python tools/flash.py COM7 --restore backups/20261207_120000.txt
+```
+
+`--reference` writes the exact image shown above with today's date. `--restore` writes a backup back.
+`--date 2026-12-07` sets another date, `--yes` skips the question.
+
+### 5. Test
+
+Disconnect the Arduino wires, insert the battery, wait a few seconds and open the lid. The AED should run its self-test
+without "battery low". With RescueLink (free from ZOLL) and the service cable you can read *Tools → Battery Information*
+and *Tools → AED Self-test History* to see what the AED thinks of the battery.
+
+## Things that will bite you
+
+- **Write the chip only with the battery out of the AED.** The AED reads the chip once when the battery is inserted,
+  keeps NV2 in RAM and writes it back on every lid open/close, overwriting your changes.
+- **Remove the Arduino when done.** An unpowered Arduino left on the data line makes the AED fail to read the chip
+  (error `0x34`); it then shows its built-in defaults.
+- **Do not let the pack voltage collapse.** At about 7 V the AED marked the battery as depleted by itself: it rewrote
+  NV1 and set status `0x00`. Recovery is to write the state from step 4 again.
+- **A lab supply is fine for testing** (12.0 V, current limit 6–8 A) instead of cells.
+- In this build the BMS sits in the discharge path and is the only protection. A BMS can cut power during the
+  capacitor charge, so check the self-test history after the weekly and monthly self-tests.
+
+## Files
+
+| Path | What |
+|---|---|
+| [docs/CHIP_MAP.md](docs/CHIP_MAP.md) | Memory map, capacity formula, AED protocol, error codes |
+| [arduino/ds2434_tool](arduino/ds2434_tool/ds2434_tool.ino) | Arduino sketch: dump, unlock/lock, write pages |
+| [tools/backup.py](tools/backup.py) | Saves NV1 and NV2 to a backup file |
+| [tools/flash.py](tools/flash.py) | Writes the patched state or restores a backup, always backs up first |
+| [tools/serial_tool.py](tools/serial_tool.py) | Sends any single sketch command and logs the reply |
+| [docs/](docs) | Wiring diagrams (SVG), English and Ukrainian (`*.uk.svg`) |
+
+## License
+
+MIT, see [LICENSE](LICENSE). Not affiliated with Cardiac Science, ZOLL, AMCO or Analog Devices; all trademarks belong to
+their owners.

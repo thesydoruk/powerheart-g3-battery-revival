@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 400" font-family="Arial, Helvetica, sans-serif" font-size="15">
+  <rect width="900" height="400" fill="#ffffff"/>
+  <text x="20" y="30" font-size="20" font-weight="bold" fill="#111">Приклад заміни: збірка Li-ion 3S (використана в цьому проєкті)</text>
+
+  <!-- cells groups -->
+  <g fill="#e9eefc" stroke="#2a3f8f" stroke-width="3">
+    <rect x="60" y="120" width="120" height="120" rx="8"/>
+    <rect x="220" y="120" width="120" height="120" rx="8"/>
+    <rect x="380" y="120" width="120" height="120" rx="8"/>
+  </g>
+  <g text-anchor="middle" fill="#2a3f8f">
+    <text x="120" y="170" font-weight="bold">група 1</text><text x="120" y="192">3 × 18650</text><text x="120" y="212">паралельно</text>
+    <text x="280" y="170" font-weight="bold">група 2</text><text x="280" y="192">3 × 18650</text><text x="280" y="212">паралельно</text>
+    <text x="440" y="170" font-weight="bold">група 3</text><text x="440" y="192">3 × 18650</text><text x="440" y="212">паралельно</text>
+  </g>
+  <line x1="180" y1="180" x2="220" y2="180" stroke="#111" stroke-width="4"/>
+  <line x1="340" y1="180" x2="380" y2="180" stroke="#111" stroke-width="4"/>
+  <text x="50" y="110" fill="#1c6a2c" font-weight="bold">B–</text>
+  <text x="485" y="110" fill="#b00" font-weight="bold">B+</text>
+
+  <!-- plus lead: straight from B+ to the board -->
+  <line x1="500" y1="150" x2="720" y2="150" stroke="#d33" stroke-width="4"/>
+
+  <!-- BMS -->
+  <rect x="150" y="285" width="420" height="60" rx="8" fill="#f3f3f3" stroke="#555" stroke-width="3"/>
+  <text x="360" y="312" text-anchor="middle" font-weight="bold" fill="#333">BMS 3S з балансуванням</text>
+  <text x="360" y="332" text-anchor="middle" fill="#333" font-size="13">дроти B–, B1, B2, B+; вихід P–; весь захист тут</text>
+  <line x1="60" y1="210" x2="40" y2="210" stroke="#1c8a2c" stroke-width="4"/>
+  <line x1="40" y1="210" x2="40" y2="315" stroke="#1c8a2c" stroke-width="4"/>
+  <line x1="40" y1="315" x2="150" y2="315" stroke="#1c8a2c" stroke-width="4"/>
+  <line x1="570" y1="315" x2="720" y2="315" stroke="#1c8a2c" stroke-width="4"/>
+  <text x="640" y="307" fill="#1c6a2c">P–</text>
+
+  <!-- board -->
+  <rect x="720" y="110" width="150" height="240" rx="8" fill="#fff4e0" stroke="#8a5a00" stroke-width="3"/>
+  <text x="795" y="140" text-anchor="middle" font-size="17" font-weight="bold" fill="#8a5a00">Плата батареї</text>
+  <text x="730" y="170" fill="#b00">пад "+12V"</text>
+  <text x="730" y="335" fill="#1c6a2c">пад "GND"</text>
+  <text x="795" y="240" text-anchor="middle" fill="#8a5a00" font-size="13">+ гніздо заряду</text>
+  <text x="795" y="258" text-anchor="middle" fill="#8a5a00" font-size="13">паралельно</text>
+
+  <text x="20" y="380" fill="#111">9,0–12,6 В. Заряд зарядним 12,6 В CC/CV. Під час заряду конденсатора прилад споживає близько 5 А.</text>
+</svg>
