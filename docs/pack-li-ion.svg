@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 400" font-family="Arial, Helvetica, sans-serif" font-size="15">
-  <rect width="900" height="400" fill="#ffffff"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 480" font-family="Arial, Helvetica, sans-serif" font-size="15">
+  <rect width="900" height="480" fill="#ffffff"/>
   <text x="20" y="30" font-size="20" font-weight="bold" fill="#111">Example rebuild: 3S Li-ion pack (what was used in this project)</text>
 
   <!-- cells groups -->
@@ -18,26 +18,33 @@
   <text x="50" y="110" fill="#1c6a2c" font-weight="bold">B–</text>
   <text x="485" y="110" fill="#b00" font-weight="bold">B+</text>
 
-  <!-- plus lead: straight from B+ to the board -->
-  <line x1="500" y1="150" x2="720" y2="150" stroke="#d33" stroke-width="4"/>
+  <!-- plus lead: B+ -> fuse -> board -->
+  <line x1="500" y1="150" x2="575" y2="150" stroke="#d33" stroke-width="4"/>
+  <rect x="575" y="136" width="70" height="28" rx="4" fill="#3fa9f5" stroke="#1a5f8f" stroke-width="2"/>
+  <line x1="645" y1="150" x2="720" y2="150" stroke="#d33" stroke-width="4"/>
+  <text x="610" y="122" text-anchor="middle" fill="#1a5f8f" font-weight="bold" font-size="14">fuse 15 A</text>
+  <text x="610" y="185" text-anchor="middle" fill="#1a5f8f" font-size="12">mini blade, 32 V</text>
 
   <!-- BMS -->
   <rect x="150" y="285" width="420" height="60" rx="8" fill="#f3f3f3" stroke="#555" stroke-width="3"/>
-  <text x="360" y="312" text-anchor="middle" font-weight="bold" fill="#333">3S BMS with balancing</text>
-  <text x="360" y="332" text-anchor="middle" fill="#333" font-size="13">sense wires B–, B1, B2, B+; output P–; all protection is here</text>
+  <text x="360" y="312" text-anchor="middle" font-weight="bold" fill="#333">3S BMS with balancing (charge path only)</text>
+  <text x="360" y="332" text-anchor="middle" fill="#333" font-size="13">sense wires B–, B1, B2, B+; P– goes to the charge socket only</text>
   <line x1="60" y1="210" x2="40" y2="210" stroke="#1c8a2c" stroke-width="4"/>
-  <line x1="40" y1="210" x2="40" y2="315" stroke="#1c8a2c" stroke-width="4"/>
-  <line x1="40" y1="315" x2="150" y2="315" stroke="#1c8a2c" stroke-width="4"/>
-  <line x1="570" y1="315" x2="720" y2="315" stroke="#1c8a2c" stroke-width="4"/>
+  <line x1="40" y1="210" x2="40" y2="400" stroke="#1c8a2c" stroke-width="4"/>
+  <line x1="40" y1="315" x2="150" y2="315" stroke="#1c8a2c" stroke-width="3" stroke-dasharray="6 4"/>
+  <line x1="40" y1="400" x2="720" y2="400" stroke="#1c8a2c" stroke-width="4"/>
+  <text x="300" y="392" fill="#1c6a2c" font-size="13">B– direct</text>
+  <line x1="570" y1="315" x2="720" y2="315" stroke="#1c8a2c" stroke-width="3" stroke-dasharray="6 4"/>
   <text x="640" y="307" fill="#1c6a2c">P–</text>
 
   <!-- board -->
-  <rect x="720" y="110" width="150" height="240" rx="8" fill="#fff4e0" stroke="#8a5a00" stroke-width="3"/>
+  <rect x="720" y="110" width="150" height="310" rx="8" fill="#fff4e0" stroke="#8a5a00" stroke-width="3"/>
   <text x="795" y="140" text-anchor="middle" font-size="17" font-weight="bold" fill="#8a5a00">Battery board</text>
   <text x="730" y="170" fill="#b00">pad "+12V"</text>
-  <text x="730" y="335" fill="#1c6a2c">pad "GND"</text>
-  <text x="795" y="240" text-anchor="middle" fill="#8a5a00" font-size="13">+ charge socket</text>
-  <text x="795" y="258" text-anchor="middle" fill="#8a5a00" font-size="13">in parallel</text>
+  <text x="730" y="405" fill="#1c6a2c">pad "GND"</text>
+  <text x="795" y="305" text-anchor="middle" fill="#8a5a00" font-size="13">charge socket:</text>
+  <text x="795" y="325" text-anchor="middle" fill="#8a5a00" font-size="13">+ to "+12V", – to P–</text>
 
-  <text x="20" y="380" fill="#111">9.0–12.6 V. Charge with a 12.6 V CC/CV charger. The AED draws about 5 A while charging its capacitor.</text>
+  <text x="20" y="445" fill="#111">9.0–12.6 V. Charge with a 12.6 V CC/CV charger. The AED is powered from the cells directly; the BMS does not switch it.</text>
+  <text x="20" y="467" fill="#111">The AED draws an estimated 4–6 A while charging its capacitor.</text>
 </svg>

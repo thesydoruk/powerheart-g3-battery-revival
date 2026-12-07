@@ -20,7 +20,8 @@ the AED reject a rebuilt pack is a few bytes in a small memory chip. This reposi
 | Battery | AMCO AM9146-2 (replacement for Cardiac Science 9146), 12 V 7.5 Ah LiSO₂ |
 | Chip in the pack | TO-92, marked "DS2431", but it speaks the **Dallas DS2434** protocol (no 64-bit ROM) |
 | New cells | 9 × Sony US18650VTC6 (3000 mAh, 15 A), 3S3P: 9.0–12.6 V, 9 Ah |
-| BMS | 3S 20 A Li-ion board with balancing (WH-375 type), in the discharge path |
+| BMS | 3S 20 A Li-ion board with balancing (WH-375 type), **charge path only** |
+| Fuse | 15 A mini blade fuse (automotive, 32 V), soldered in at B+ |
 | Charger | 12.6 V CC/CV |
 
 Other packs may carry a different chip. The AED first probes for a chip with a 64-bit ROM and only then falls back to the
@@ -47,8 +48,9 @@ the battery as fully depleted and goes silent.
 ### 1. Replace the cells
 
 Open the pack and replace the cells. Either fit four fresh LiSO₂ D cells (as original, non-rechargeable), or build a
-rechargeable pack. The example used here is nine Sony US18650VTC6 cells in 3S3P with a 3S 20 A balancing BMS (WH-375 type), which
-handles all protection (there is no separate fuse):
+rechargeable pack. The example used here is nine Sony US18650VTC6 cells in 3S3P with a 3S 20 A balancing BMS (WH-375 type).
+The AED is powered **straight from the cells through a 15 A fuse**; the BMS sits only in the charge path, where it guards
+against overcharge and balances the groups. Why not through the BMS is explained in *Things that will bite you*:
 
 ![Li-ion pack](docs/pack-li-ion.svg)
 
@@ -126,10 +128,20 @@ and *Tools → AED Self-test History* to see what the AED thinks of the battery.
 - **Do not let the pack voltage collapse.** At about 7 V the AED marked the battery as depleted by itself: it rewrote
   NV1 and set status `0x00`. Recovery is to write the state from step 4 again.
 - **A lab supply is fine for testing** (12.0 V, current limit 6–8 A) instead of cells.
-- In this build the BMS sits in the discharge path and is the only protection. Using the BMS as the only protection
-  and powering the AED through it may not be the best solution: a BMS can cut power during the capacitor charge, and it
-  does not replace a separate overcurrent fuse. I am still observing this setup; check the self-test history after the
-  weekly and monthly self-tests.
+- **Do not power the AED through the BMS.** When the pack voltage sags (a discharged pack, or the current peak while
+  the capacitor charges), the BMS cuts its output completely. The AED then goes dark silently and cannot beep
+  "battery low", which is the one thing it must still be able to do. Powered straight from the cells, the AED measures
+  the voltage itself and warns you through its self-tests. Keep the BMS in the charge path only.
+- **Put a fuse on B+.** Without the BMS in the discharge path, the fuse is the only short-circuit protection. Three
+  paralleled 18650s deliver well over 100 A into a short: thin wires glow and the insulation burns right next to the
+  cells, inside a closed case. Use a **15 A** automotive blade fuse (mini or ATO, 32 V): they are moderately slow and
+  break short-circuit currents cleanly. The AED draws an estimated 4–6 A while charging the capacitor (290 shocks or
+  16 h of operation per 7.5 Ah pack, about 10 s per full charge), so 10 A leaves too little margin against repeated
+  pulses. Solder the fuse in (no holder with spring contacts), as close to B+ as possible, wire of 0.75–1 mm² or
+  thicker, and insulate it with heat shrink. Avoid fast glass 5×20 fuses.
+- **With the BMS bypassed nothing stops a deep discharge.** Once the AED starts beeping "battery low", it keeps draining
+  the pack, faster than in standby. Recharge within days. If a group has dropped below about 2.5 V, do not fast-charge
+  it; replacing the cells is the safer option.
 
 ## Files
 
