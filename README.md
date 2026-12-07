@@ -126,8 +126,10 @@ and *Tools → AED Self-test History* to see what the AED thinks of the battery.
 - **Do not let the pack voltage collapse.** At about 7 V the AED marked the battery as depleted by itself: it rewrote
   NV1 and set status `0x00`. Recovery is to write the state from step 4 again.
 - **A lab supply is fine for testing** (12.0 V, current limit 6–8 A) instead of cells.
-- In this build the BMS sits in the discharge path and is the only protection. A BMS can cut power during the
-  capacitor charge, so check the self-test history after the weekly and monthly self-tests.
+- In this build the BMS sits in the discharge path and is the only protection. Using the BMS as the only protection
+  and powering the AED through it may not be the best solution: a BMS can cut power during the capacitor charge, and it
+  does not replace a separate overcurrent fuse. I am still observing this setup; check the self-test history after the
+  weekly and monthly self-tests.
 
 ## Files
 

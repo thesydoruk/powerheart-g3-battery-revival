@@ -13,8 +13,7 @@ from chip import Chip, save_backup, describe, hexstr
 
 if len(sys.argv) < 2:
     raise SystemExit(__doc__)
-chip = Chip(sys.argv[1])
-nv1, nv2, locked = chip.read()
-chip.close()
+with Chip(sys.argv[1]) as chip:
+    nv1, nv2, locked = chip.read()
 path = save_backup(chip, nv1, nv2, locked, sys.argv[2] if len(sys.argv) > 2 else None)
 print(f"NV1: {hexstr(nv1)}{'   (locked)' if locked else ''}\nNV2: {hexstr(nv2)}\n{describe(nv1, nv2)}\nsaved: {path}")

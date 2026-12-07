@@ -30,26 +30,25 @@ a = ap.parse_args()
 if a.reference and a.restore:
     ap.error("--reference and --restore exclude each other")
 
-chip = Chip(a.port)
-old1, old2, old_lock = chip.read()
-print(f"current / зараз:\nNV1: {hexstr(old1)}\nNV2: {hexstr(old2)}\n{describe(old1, old2)}")
-print(f"backup saved / бекап збережено: {save_backup(chip, old1, old2, old_lock)}\n")
+with Chip(a.port) as chip:
+    old1, old2, old_lock = chip.read()
+    print(f"current / зараз:\nNV1: {hexstr(old1)}\nNV2: {hexstr(old2)}\n{describe(old1, old2)}")
+    print(f"backup saved / бекап збережено: {save_backup(chip, old1, old2, old_lock)}\n")
 
-lock = True
-if a.restore:
-    new1, new2, lock = load_backup(a.restore)
-else:
-    new1 = parse_hex(REFERENCE_NV1, 24) if a.reference else list(old1)
-    cap = new1[4] | (new1[5] << 8)
-    if not 1000 <= cap <= 20000:
-        raise SystemExit(f"!! initial capacity in the chip looks wrong ({cap} mAh); use --reference or --restore")
-    new1[0x12:0x14] = new1[4:6]
-    new1[0x14:0x18] = [a.date.year // 100, a.date.year % 100, a.date.month, a.date.day]
-    new2 = parse_hex(NEW_NV2, 8)
+    lock = True
+    if a.restore:
+        new1, new2, lock = load_backup(a.restore)
+    else:
+        new1 = parse_hex(REFERENCE_NV1, 24) if a.reference else list(old1)
+        cap = new1[4] | (new1[5] << 8)
+        if not 1000 <= cap <= 20000:
+            raise SystemExit(f"!! initial capacity in the chip looks wrong ({cap} mAh); use --reference or --restore")
+        new1[0x12:0x14] = new1[4:6]
+        new1[0x14:0x18] = [a.date.year // 100, a.date.year % 100, a.date.month, a.date.day]
+        new2 = parse_hex(NEW_NV2, 8)
 
-print(f"to write / буде записано:\nNV1: {hexstr(new1)}\nNV2: {hexstr(new2)}\n{describe(new1, new2)}")
-if not a.yes and input("\nwrite? / записати? [y/N] ").strip().lower() not in ("y", "yes", "т", "так"):
-    raise SystemExit("aborted / скасовано")
-chip.write(new1, new2, lock)
-chip.close()
+    print(f"to write / буде записано:\nNV1: {hexstr(new1)}\nNV2: {hexstr(new2)}\n{describe(new1, new2)}")
+    if not a.yes and input("\nwrite? / записати? [y/N] ").strip().lower() not in ("y", "yes", "т", "так"):
+        raise SystemExit("aborted / скасовано")
+    chip.write(new1, new2, lock)
 print("\nVERIFY OK. Disconnect the Arduino before inserting the battery. / Від'єднайте Arduino перед вставленням батареї.")

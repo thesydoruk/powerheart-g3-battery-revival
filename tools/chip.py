@@ -27,10 +27,17 @@ class Chip:
         self.ser = serial.Serial(port, BAUD, timeout=0.5)
         time.sleep(2.5)                       # opening the port resets the Arduino
         if not any("tool ready" in s for s in self._read(12, ("tool ready",))):
+            self.ser.close()
             raise SystemExit("!! no reply from the sketch: wrong port, or ds2434_tool.ino is not flashed")
 
     def close(self):
         self.ser.close()
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *exc):
+        self.close()
 
     def _read(self, seconds, stops):
         out, t_end = [], time.time() + seconds
@@ -79,9 +86,11 @@ class Chip:
         if lock:
             self.cmd("l", ("Status", "!!"))
         self._write_page(2, nv2)
-        got1, got2, _ = self.read()
+        got1, got2, got_lock = self.read()
         if got1 != list(nv1) or got2 != list(nv2):
             raise SystemExit("!! read-back differs from what was written")
+        if got_lock != lock:
+            raise SystemExit(f"!! NV1 is {'locked' if got_lock else 'unlocked'}, expected {'locked' if lock else 'unlocked'}")
 
     def _write_page(self, page, data):
         lines = self.cmd(f"w{page} {hexstr(data)}", ("VERIFY", "!!"))
