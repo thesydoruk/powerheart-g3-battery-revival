@@ -11,6 +11,13 @@ the AED reject a rebuilt pack is a few bytes in a small memory chip. This reposi
 > **Read this first.** An AED is a life-saving device. A rebuilt battery is not certified by anyone, and a mistake with
 > lithium cells can start a fire. Everything here is the result of experiments on **one** unit and is shared as-is,
 > with no guarantee. Use it at your own risk, test the device after the rebuild, and keep checking its self-test results.
+>
+> This is a description of a personal experiment, not a repair manual, not medical advice and not a substitute for a
+> certified battery. The author accepts no liability for any damage, injury, death, fire or failure of the device that
+> results from using this information, including a failure during a rescue. Relying on a device with a rebuilt battery
+> is your own decision. Selling rebuilt batteries or rebuilding them for others makes you the maker of a medical device;
+> any certification and liability that comes with that is entirely yours. Check the laws of your country.
+> See also the [LICENSE](LICENSE) (MIT, provided "as is", without warranty of any kind).
 
 ## What this was tested on
 
@@ -31,7 +38,8 @@ valid ROM code instead of `FF FF FF FF FF FF FF FF`, your chip is not a DS2434 a
 ## What is verified and what is not
 
 - Verified: with the chip state below the AED stops reporting "battery low" (error `0x32`, "Test 7 failed" in the
-  self-test report) at lid-open self-tests, with the pack at 12.0 V and at 12.6 V.
+  self-test report) at lid-open self-tests, with the pack at 12.0 V and at 12.6 V. The AED also starts with the pack
+  at 9 V, so the whole Li-ion capacity is usable.
 - Verified: the capacity model, the field meanings marked ✓ in [docs/CHIP_MAP.md](docs/CHIP_MAP.md).
 - Not yet observed: the weekly and monthly self-tests (which charge the capacitor) with the new chip state, and long-term
   behaviour. Check the AED self-test history after a week and after a month.
@@ -50,7 +58,13 @@ the battery as fully depleted and goes silent.
 Open the pack and replace the cells. Either fit four fresh LiSO₂ D cells (as original, non-rechargeable), or build a
 rechargeable pack. The example used here is nine Sony US18650VTC6 cells in 3S3P with a 3S 20 A balancing BMS (WH-375 type).
 The AED is powered **straight from the cells through a 15 A fuse**; the BMS sits only in the charge path, where it guards
-against overcharge and balances the groups. Why not through the BMS is explained in *Things that will bite you*:
+against overcharge and balances the groups. Why not through the BMS is explained in *Things that will bite you*.
+
+> **Primary cells (LiSO₂) must never be charged.** If you fit LiSO₂ cells, do not install a charge socket and never
+> connect a charger: charging a primary lithium cell can make it vent, burst or catch fire. The charger, the BMS, the
+> charge socket and the fuse belong to the Li-ion build only.
+
+Example Li-ion pack:
 
 ![Li-ion pack](docs/pack-li-ion.svg)
 
@@ -126,7 +140,8 @@ and *Tools → AED Self-test History* to see what the AED thinks of the battery.
 - **Remove the Arduino when done.** An unpowered Arduino left on the data line makes the AED fail to read the chip
   (error `0x34`); it then shows its built-in defaults.
 - **Do not let the pack voltage collapse.** At about 7 V the AED marked the battery as depleted by itself: it rewrote
-  NV1 and set status `0x00`. Recovery is to write the state from step 4 again.
+  NV1 and set status `0x00`. Recovery is to write the state from step 4 again. This happened with a lab supply during
+  experiments; for real cells 7 V is already far beyond sensible limits.
 - **A lab supply is fine for testing** (12.0 V, current limit 6–8 A) instead of cells.
 - **Do not power the AED through the BMS.** When the pack voltage sags (a discharged pack, or the current peak while
   the capacitor charges), the BMS cuts its output completely. The AED then goes dark silently and cannot beep
@@ -142,6 +157,10 @@ and *Tools → AED Self-test History* to see what the AED thinks of the battery.
 - **With the BMS bypassed nothing stops a deep discharge.** Once the AED starts beeping "battery low", it keeps draining
   the pack, faster than in standby. Recharge within days. If a group has dropped below about 2.5 V, do not fast-charge
   it; replacing the cells is the safer option.
+- **Do not charge Li-ion below 0 °C.** If the AED is kept somewhere cold, bring the battery to room temperature before
+  charging it.
+- **Check the pack voltage every few months.** The AED warns when the battery is low, but a periodic check with a
+  multimeter (battery out of the AED) shows the real self-discharge and tells you when to recharge before it beeps.
 
 ## Files
 

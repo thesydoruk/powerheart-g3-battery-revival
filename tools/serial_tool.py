@@ -11,6 +11,8 @@ import serial
 
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
+if len(sys.argv) < 3 or sys.argv[2] not in ("dump", "cmd") or (sys.argv[2] == "cmd" and len(sys.argv) < 4):
+    raise SystemExit(__doc__)
 port = sys.argv[1]
 mode = sys.argv[2]
 arg = sys.argv[3] if len(sys.argv) > 3 else ""
