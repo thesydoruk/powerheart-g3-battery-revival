@@ -157,9 +157,18 @@ and *Tools → AED Self-test History* to see what the AED thinks of the battery.
 - **With the BMS bypassed nothing stops a deep discharge.** Once the AED starts beeping "battery low", it keeps draining
   the pack, faster than in standby. Recharge within days. If a group has dropped below about 2.5 V, do not fast-charge
   it; replacing the cells is the safer option.
+- **The AED may warn too late.** With zeroed counters and status `FF`, the AED's capacity model reaches "battery low"
+  only after about four years, and the AED keeps working down to 9 V. A Li-ion pack at 9 V is practically empty:
+  a rescue (about 10 shocks and half an hour of operation) needs roughly 0.5 Ah, which means at least about 10.5 V at
+  rest. Between that point and the first beep the AED can look fine for months. Recharge on a schedule (once a year
+  is plenty for a 9 Ah pack) instead of waiting for the beep.
+  *Untested idea:* write non-zero starting counters to NV2 so that the capacity model itself reaches "battery low"
+  about a year after charging, turning the AED's own warning into a recharge reminder. It is not yet known whether the
+  AED warns from the capacity model while the status byte is `FF`, nor at what threshold; do not rely on it until
+  tested. This README will be updated with the results once it is tested.
 - **Do not charge Li-ion below 0 °C.** If the AED is kept somewhere cold, bring the battery to room temperature before
   charging it.
-- **Check the pack voltage every few months.** The AED warns when the battery is low, but a periodic check with a
+- **Check the pack voltage every few months.** The AED may warn too late (see above), so a periodic check with a
   multimeter (battery out of the AED) shows the real self-discharge and tells you when to recharge before it beeps.
 
 ## Files
