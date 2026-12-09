@@ -202,6 +202,8 @@ Connect only D2 to DQ and GND to GND: no pull-up, no +5V. Thin wires soldered to
 do the job. Keep the Arduino powered over USB the whole time it is connected: an unpowered Arduino on DQ makes the AED
 fail to read the chip (`0x34`).
 
+![Arduino as a bus sniffer](docs/wiring-sniffer.svg)
+
 ```
 python tools/sniff.py listen COM7
 python tools/sniff.py decode sniffs/20261207_003355_sniff_raw.txt

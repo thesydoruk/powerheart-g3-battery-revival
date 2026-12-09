@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 940 500" font-family="Arial, Helvetica, sans-serif" font-size="15">
+<rect width="940" height="500" fill="#ffffff"/>
+<text x="20" y="32" font-size="20" font-weight="bold" fill="#111">Arduino as a bus sniffer (battery IN the AED)</text>
+<rect x="30" y="70" width="220" height="270" rx="8" fill="#e3f0ff" stroke="#0b5aa5" stroke-width="3"/>
+<text x="140" y="100" text-anchor="middle" font-size="18" font-weight="bold" fill="#0b5aa5">Arduino Uno / Nano</text>
+<text x="140" y="120" text-anchor="middle" fill="#0b5aa5" font-size="13">powered from USB the whole time</text>
+<rect x="236" y="160" width="28" height="20" fill="#0b5aa5"/><text x="226" y="175" text-anchor="end" fill="#111">+5V</text>
+<rect x="236" y="220" width="28" height="20" fill="#0b5aa5"/><text x="226" y="235" text-anchor="end" fill="#111">D2</text>
+<rect x="236" y="280" width="28" height="20" fill="#0b5aa5"/><text x="226" y="295" text-anchor="end" fill="#111">GND</text>
+<line x1="264" y1="170" x2="300" y2="170" stroke="#bbb" stroke-width="4"/>
+<path d="M300 160 l20 20 M320 160 l-20 20" stroke="#d33" stroke-width="4"/>
+<text x="330" y="175" fill="#d33" font-weight="bold">not connected</text>
+<rect x="560" y="70" width="350" height="270" rx="8" fill="#fff4e0" stroke="#8a5a00" stroke-width="3"/>
+<text x="735" y="100" text-anchor="middle" font-size="18" font-weight="bold" fill="#8a5a00">Battery board</text>
+<text x="735" y="120" text-anchor="middle" fill="#8a5a00" font-size="13">inside the AED, lid works as usual</text>
+<path d="M770 150 h90 v170 h-90 z" fill="#222"/>
+<text x="815" y="225" text-anchor="middle" fill="#eee" font-size="13" transform="rotate(-90 815 225)">DS2431</text>
+<line x1="700" y1="170" x2="770" y2="170" stroke="#999" stroke-width="5"/><text x="706" y="162" fill="#d33" font-weight="bold">3 VDD</text>
+<line x1="700" y1="230" x2="770" y2="230" stroke="#999" stroke-width="5"/><text x="706" y="222" fill="#c79a00" font-weight="bold">2 DQ</text>
+<line x1="700" y1="290" x2="770" y2="290" stroke="#999" stroke-width="5"/><text x="706" y="282" fill="#1c8a2c" font-weight="bold">1 GND</text>
+<text x="815" y="140" text-anchor="middle" fill="#8a5a00" font-size="13">memory chip, TO-92</text>
+<text x="735" y="333" text-anchor="middle" fill="#8a5a00" font-size="13">flat marked side facing you</text>
+<line x1="610" y1="170" x2="700" y2="170" stroke="#d33" stroke-width="3" stroke-dasharray="7 5"/>
+<text x="575" y="192" fill="#a22" font-size="13">+5 V from the AED</text>
+<text x="575" y="252" fill="#8a6a00" font-size="13">the AED drives DQ</text>
+<line x1="264" y1="230" x2="700" y2="230" stroke="#c79a00" stroke-width="4"/>
+<line x1="264" y1="290" x2="700" y2="290" stroke="#1c8a2c" stroke-width="4"/>
+<text x="290" y="222" fill="#8a6a00">data (1-Wire)</text>
+<text x="420" y="222" fill="#d33" font-weight="bold">no pull-up</text>
+<text x="290" y="282" fill="#1c6a2c">ground</text>
+<text x="575" y="312" fill="#1c6a2c" font-size="13">or J3 (pack minus)</text>
+<text x="30" y="380" fill="#111" xml:space="preserve">• Only two wires: D2 to DQ, GND to GND. No pull-up, no +5V: the AED powers the chip and pulls up the bus.</text>
+<text x="30" y="406" fill="#111" xml:space="preserve">• Thin wires soldered to the chip legs (or the matching JP1 pads) and led out of the case.</text>
+<text x="30" y="432" fill="#111" xml:space="preserve">• Serial: 115200 baud. Log with  python tools/sniff.py listen COM7,  then decode the file.</text>
+<text x="30" y="458" fill="#b00" xml:space="preserve">• Never leave the Arduino unpowered while connected: the AED then fails to read the chip (0x34).</text>
+</svg>

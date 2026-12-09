@@ -204,6 +204,8 @@ Information* і *Tools → AED Self-test History* та побачити, що п
 з корпусу. Arduino має бути живлений від USB весь час, поки підключений: знеструмлений Arduino на DQ не дає приладу
 прочитати чіп (`0x34`).
 
+![Arduino як сніфер шини](docs/wiring-sniffer.uk.svg)
+
 ```
 python tools/sniff.py listen COM7
 python tools/sniff.py decode sniffs/20261207_003355_sniff_raw.txt
