@@ -29,13 +29,16 @@ the AED reject a rebuilt pack is a few bytes in a small memory chip. This reposi
 | New cells | 9 × Sony US18650VTC6 (3000 mAh, 15 A), 3S3P: 9.0–12.6 V, 9 Ah |
 | BMS | 3S 20 A Li-ion board with balancing (WH-375 type), **charge path only** |
 | Fuse | 15 A mini blade fuse (automotive, 32 V), soldered in at B+ |
-| Charger | 12.6 V CC/CV |
+| Charger | 12.6 V 2 A CC/CV, 5.5 × 2.1 mm plug |
+| Room for the cells | about 205 × 63 × 31 mm inside the case |
 
 <img src="docs/photos/battery-label.jpg" width="640" alt="Label of the AMCO AM9146-2 pack: LiSO2, 12 V, 7.5 Ah, replacement for Cardiac Science 9146-002">
 
 Other packs may carry a different chip. The AED first probes for a chip with a 64-bit ROM and only then falls back to the
 DS2434 protocol, so newer original packs probably use another chip type. Run the `o` command of the sketch: if you get a
 valid ROM code instead of `FF FF FF FF FF FF FF FF`, your chip is not a DS2434 and this recipe does not apply as written.
+The bus sniffer ([Watching the bus](#watching-the-bus)) shows what your AED reads and writes; that is how the map in
+this repository was made.
 
 ## What is verified and what is not
 
@@ -143,7 +146,78 @@ python tools/flash.py COM7 --restore backups/20261207_120000.txt
 
 Disconnect the Arduino wires, insert the battery, wait a few seconds and open the lid. The AED should run its self-test
 without "battery low". With RescueLink (free from ZOLL) and the service cable you can read *Tools → Battery Information*
-and *Tools → AED Self-test History* to see what the AED thinks of the battery.
+and *Tools → AED Self-test History* to see what the AED thinks of the battery. More on the indicators, diagnostic
+mode and RescueLink: [Reading the AED's verdict](#reading-the-aeds-verdict).
+
+## Reading the AED's verdict
+
+### On the device
+
+- **Smartgauge** (the LEDs under the lid) and **Rescue Ready** (on the handle). With a rejected battery no Smartgauge LED
+  was ever green, only the red one, and Rescue Ready was red. With the reference state from step 4 the Smartgauge LEDs
+  are green.
+- **Beeping.** If a scheduled self-test finds "battery low", the AED beeps every 30 seconds according to the manual.
+- **Diagnostic mode.** Open the lid and, while the Smartgauge LEDs are still running (before the voice prompt), press and
+  release the shock button. The display then shows the error code at the top and a 16-bit engineering code with extended
+  values at the bottom right. Here it showed `0x32` with `0003 1AD2 0010 0000`: the same numbers as Value 1–4 in the
+  RescueLink report (see [docs/CHIP_MAP.md](docs/CHIP_MAP.md)).
+- **Clearing errors.** In diagnostic mode hold the shock button until the lights go out, then close the lid. If the cause
+  is still there, the error comes back at the next lid test, which makes this a quick check after changing something.
+
+Diagnostic mode and both ways of clearing errors come from the support note *Clear Service Required on 9300 G3*
+(found on frankshospitalworkshop.com). By that note only a few minor errors are meant to be cleared this way
+(`0xE1`, `0xE2`, `0x93`, `0x90`, `0x66`); the rest should go to service. `0x32` is not on the list.
+
+### Self-test schedule (from the G3 manual)
+
+| Test | What it covers |
+|---|---|
+| Daily | battery, electrodes, electronics |
+| Weekly | the daily test plus a partial charge of the capacitor |
+| Monthly (every 28 days) | battery under load and a full charge of the capacitor |
+| Lid opened or closed | a quick test without load |
+
+### With RescueLink and MDLink
+
+- **Software.** RescueLink and MDLink v12.0 for the G3 family are free on ZOLL's
+  [product materials page](https://www.zoll.com/en-us/education-and-resources/product-materials)
+  (Material Type: Software, Product: Powerheart Software). The user guides are there too: RescueLink 70-02084-01,
+  MDLink 70-02082-01.
+- **Cable.** The AED service cable 170-2120 (RS-232) and a USB-RS232 adapter; a Prolific PL2303 adapter worked here.
+- **COM port.** RescueLink and MDLink offer only COM1–COM8 (in MDLink tick *More Com Ports* for COM5–COM8). If Windows
+  gave the adapter a higher number, change it: Device Manager → Ports → the adapter → Properties → Port Settings →
+  Advanced → COM Port Number.
+- **Password.** MDLink's default password is `rescue`.
+- **What to read.** *Tools → Battery Information*: battery type, date of installation, counters, remaining capacity.
+  *Tools → AED Self-test History*: the last 20 self-tests with error codes, Test 1–16 and the battery data block; the
+  field meanings are in [docs/CHIP_MAP.md](docs/CHIP_MAP.md).
+- **Clearing errors.** By the same support note, pressing **Ctrl+F8** after the Self-test History has loaded clears the
+  AED's errors. Then disconnect the cable and close the lid.
+
+## Watching the bus
+
+To see what your AED reads from the chip and writes to it (for example if your pack has a different chip), flash
+[arduino/ds2434_sniff](arduino/ds2434_sniff/ds2434_sniff.ino) and listen to the bus with the battery **in the AED**.
+Connect only D2 to DQ and GND to GND: no pull-up, no +5V. Thin wires soldered to the board and led out of the case
+do the job. Keep the Arduino powered over USB the whole time it is connected: an unpowered Arduino on DQ makes the AED
+fail to read the chip (`0x34`).
+
+```
+python tools/sniff.py listen COM7
+python tools/sniff.py decode sniffs/20261207_003355_sniff_raw.txt
+```
+
+A lid event as the decoder prints it:
+
+```
+RESET 574us presence 116us 17 Write Scratchpad @20[SP2/NV2] -> 00 00 07 00 00 00 10 32
+RESET 574us presence 116us 11 Read Scratchpad @20[SP2/NV2] <- 00 00 07 00 00 00 10 32
+RESET 574us presence 115us 25 Copy SP2->NV2
+RESET 574us presence 116us B2 Read Registers @62[status] <- FC
+```
+
+The sniffer was used on a 20 MHz Arduino. Its timing is derived from the clock frequency, so a standard 16 MHz board
+should work too, but that has not been tried.
 
 ## Things that will bite you
 
@@ -192,6 +266,8 @@ and *Tools → AED Self-test History* to see what the AED thinks of the battery.
 | [tools/backup.py](tools/backup.py) | Saves NV1 and NV2 to a backup file |
 | [tools/flash.py](tools/flash.py) | Writes the patched state or restores a backup, always backs up first |
 | [tools/serial_tool.py](tools/serial_tool.py) | Sends any single sketch command and logs the reply |
+| [arduino/ds2434_sniff](arduino/ds2434_sniff/ds2434_sniff.ino) | Passive bus sniffer: logs what the AED reads and writes |
+| [tools/sniff.py](tools/sniff.py) | Logs the sniffer's output and decodes it into chip commands |
 | [docs/](docs) | Diagrams (SVG), English and Ukrainian (`*.uk.svg`) |
 | [docs/photos/](docs/photos) | Photos of the original pack: label, opened pack |
 

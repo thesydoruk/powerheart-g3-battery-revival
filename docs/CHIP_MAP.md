@@ -45,7 +45,7 @@ The AED reads NV2 at insertion, keeps a copy in RAM and writes it back on every 
 | `20–21` | **Shocks Charged** (capacitor charges) | ✓ | |
 | `22–23` | **Battery Operation Minutes** | ✓ | |
 | `24–25` | **Days In Service** | ✓ | +1 per daily self-test |
-| `26` | **Battery Status** | ✓ | **`FF` = accepted**. `10`, `12`, `14`, `18`, `30`, `50`, `90` = "battery low". `00` = depleted, AED goes silent. `12` is what the AED writes itself as the worst case |
+| `26` | **Battery Status** | ✓ | **`FF` = accepted**. `10`, `12`, `14`, `18`, `30`, `50`, `64`, `90` = "battery low". `00` = depleted, AED goes silent. `12` is what the AED writes itself as the worst case |
 | `27` | seconds of operating time | ✓ | with `22–23` forms a monotonic counter; not a checksum |
 
 Special NV2 contents:
@@ -87,20 +87,41 @@ byte was `FF` ✓.
 | Date in Service | NV1 `14–17` |
 | Days In Service / Battery Operation Minutes / Shocks Charged | NV2 `24–25` / `22–23` / `20–21` |
 | Battery Status | NV2 `26` |
+| Battery Type (*Battery Information*) | shows "Extended Life"; where it comes from is unknown ? |
 | 12V Initial Battery Capacity | NV1 `04–05` |
 | 12V Battery Capacity Remaining | calculated (formula above) |
 | Low Voltage During Charge | NV1 `0E–0F` |
 | Weight 1/2/3, Low Voltage Trip Counts (2380) | firmware constants |
-| Value 1–4 | snapshot of the last logged battery error: Value 2 = remaining capacity, Value 3 = battery status |
+| Value 1–4 | snapshot of the last logged battery error, also shown in diagnostic mode: Value 1 = sub-code (`0x0003` with `0x32`, `0x0018` with `0x34`), Value 2 = remaining capacity, Value 3 = battery status |
+| Value C | `0x50` after lid tests, `0x70` after the monthly test ~ |
 | Test 7 | the battery test |
 
-## Error codes seen
+## Error codes
 
-| Code | Meaning |
-|---|---|
-| `0x32` | battery alert (documented). Here: status byte not accepted, or capacity exhausted |
-| `0x33`, `0x39` | other battery alerts (documented, not seen) |
-| `0x34` | battery memory could not be read (not documented; seen with an unpowered Arduino on the data line) |
+| Code | Meaning | Source |
+|---|---|---|
+| `0x32` | battery alert. Here: status byte not accepted, or capacity exhausted | RescueLink guide; seen here |
+| `0x33`, `0x39` | other battery alerts | RescueLink guide |
+| `0x34` | battery memory could not be read; the AED then shows its built-in defaults. Seen with an unpowered Arduino on the data line | seen here |
+| `0x40`, `0xE1` | temperature | RescueLink guide |
+| `0xE1`, `0xE2` | stored outside 0–50 °C for 1 day / 5 days or more (temperature from the battery chip) | support note |
+| `0x55` | electrodes | RescueLink guide |
+| `0x5A` | display | RescueLink guide |
+| `0x5F` | cable connected during the self-test | RescueLink guide |
+| `0x66` | high-voltage test (with `9001 7FFF`) | support note |
+| `0x71` | button | RescueLink guide |
+| `0x90` | brown-out when the battery is inserted or removed (MSP code `0x24`) | support note |
+| `0x93` | watchdog: lid opened less than 5 s after inserting the battery | support note |
+| `0xD0` | AED | RescueLink guide |
+| `0xE0` | lid | RescueLink guide |
+
+"Support note": *Clear Service Required on 9300 G3*, see the README.
+
+## Background
+
+Two patents describe this battery memory scheme: US 6,366,809 (four contacts +12 V / +5 V / data / GND, a DS2434 in the
+pack, the AED keeps usage counters in it and calculates the remaining capacity) and US 6,438,415 (a byte of the lockable
+memory identifies the battery type).
 
 ## Dumps
 
