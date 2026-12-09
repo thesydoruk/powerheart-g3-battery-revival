@@ -3,7 +3,10 @@
  * battery packs (tested on AMCO AM9146-2, chip marked "DS2431" that behaves
  * as a Dallas DS2434).
  *
- * Board: Arduino Uno / Nano (5 V, 16 MHz). Library: OneWire (Library Manager).
+ * Board: Arduino Uno / Nano (5 V). Library: OneWire (Library Manager).
+ * Tested on a 20 MHz board (built with the matching F_CPU); a standard
+ * 16 MHz board should work too, since OneWire timing follows F_CPU, but
+ * that has not been tried.
  *
  * Wiring (battery OUT of the AED):
  *   +5V -> VDD of the chip (pin 3, the "+5V" contact of the pack);

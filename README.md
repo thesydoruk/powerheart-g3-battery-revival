@@ -181,8 +181,11 @@ Diagnostic mode and both ways of clearing errors come from the support note *Cle
 
 - **Software.** RescueLink and MDLink v12.0 for the G3 family are free on ZOLL's
   [product materials page](https://www.zoll.com/en-us/education-and-resources/product-materials)
-  (Material Type: Software, Product: Powerheart Software). The user guides are there too: RescueLink 70-02084-01,
-  MDLink 70-02082-01.
+  (Material Type: Software, Product: Powerheart Software). Direct downloads:
+  [RescueLink v12.0](https://www.zoll.com/-/media/product-materials/product-software/400058101rbrescuelinkv120g3familyaedswinexeappfiles.ashx) (ZIP, 36 MB),
+  [MDLink v12.0](https://www.zoll.com/-/media/product-materials/product-software/400058001rbmdlinkv120g3familyaedswinexeappfiles.ashx) (ZIP, 43 MB),
+  user guides [RescueLink 70-02084-01](https://www.zoll.com/-/media/product-materials/product-manuals/rescue-link-and-aed-manager/01/70-02084-01-sf_b.ashx) and
+  [MDLink 70-02082-01](https://www.zoll.com/-/media/product-materials/product-manuals/rescue-link-and-aed-manager/01/70-02082-01-sf_b.ashx) (PDF).
 - **Cable.** The AED service cable 170-2120 (RS-232) and a USB-RS232 adapter; a Prolific PL2303 adapter worked here.
 - **COM port.** RescueLink and MDLink offer only COM1–COM8 (in MDLink tick *More Com Ports* for COM5–COM8). If Windows
   gave the adapter a higher number, change it: Device Manager → Ports → the adapter → Properties → Port Settings →

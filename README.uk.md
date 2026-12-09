@@ -183,8 +183,11 @@ Information* і *Tools → AED Self-test History* та побачити, що п
 
 - **Програми.** RescueLink і MDLink v12.0 для сімейства G3 безкоштовні на
   [сторінці матеріалів ZOLL](https://www.zoll.com/en-us/education-and-resources/product-materials)
-  (Material Type: Software, Product: Powerheart Software). Там же посібники: RescueLink 70-02084-01,
-  MDLink 70-02082-01.
+  (Material Type: Software, Product: Powerheart Software). Прямі посилання:
+  [RescueLink v12.0](https://www.zoll.com/-/media/product-materials/product-software/400058101rbrescuelinkv120g3familyaedswinexeappfiles.ashx) (ZIP, 36 МБ),
+  [MDLink v12.0](https://www.zoll.com/-/media/product-materials/product-software/400058001rbmdlinkv120g3familyaedswinexeappfiles.ashx) (ZIP, 43 МБ),
+  посібники [RescueLink 70-02084-01](https://www.zoll.com/-/media/product-materials/product-manuals/rescue-link-and-aed-manager/01/70-02084-01-sf_b.ashx) і
+  [MDLink 70-02082-01](https://www.zoll.com/-/media/product-materials/product-manuals/rescue-link-and-aed-manager/01/70-02082-01-sf_b.ashx) (PDF, англійською).
 - **Кабель.** Сервісний кабель приладу 170-2120 (RS-232) і перехідник USB-RS232; тут працював перехідник на Prolific PL2303.
 - **COM-порт.** RescueLink і MDLink пропонують лише COM1–COM8 (у MDLink для COM5–COM8 треба поставити галку
   *More Com Ports*). Якщо Windows дала перехіднику більший номер, змініть його: Диспетчер пристроїв → Порти →
