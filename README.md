@@ -37,8 +37,8 @@ the AED reject a rebuilt pack is a few bytes in a small memory chip. This reposi
 Other packs may carry a different chip. The AED first probes for a chip with a 64-bit ROM and only then falls back to the
 DS2434 protocol, so newer original packs probably use another chip type. Run the `o` command of the sketch: if you get a
 valid ROM code instead of `FF FF FF FF FF FF FF FF`, your chip is not a DS2434 and this recipe does not apply as written.
-The bus sniffer ([Watching the bus](#watching-the-bus)) shows what your AED reads and writes; that is how the map in
-this repository was made.
+The bus sniffer ([Watching the bus](#watching-the-bus)) shows what your AED reads and writes; that is how the bus
+protocol in the chip map was worked out.
 
 ## What is verified and what is not
 
@@ -53,7 +53,7 @@ this repository was made.
 
 Page NV2 of the chip holds three usage counters and a **battery status byte** (address `26h`).
 The AED accepted the pack only with **status = `0xFF`** and zeroed counters. With `0x10`, `0x12`, `0x14`, `0x18`, `0x30`,
-`0x50`, `0x90` it kept reporting "battery low" even though it calculated 100 % remaining capacity; with `0x00` it treats
+`0x50`, `0x64`, `0x90` it kept reporting "battery low" even though it calculated 100 % remaining capacity; with `0x00` it treats
 the battery as fully depleted and goes silent.
 
 ## Recipe
@@ -159,7 +159,7 @@ mode and RescueLink: [Reading the AED's verdict](#reading-the-aeds-verdict).
 - **Beeping.** If a scheduled self-test finds "battery low", the AED beeps every 30 seconds according to the manual.
 - **Diagnostic mode.** Open the lid and, while the Smartgauge LEDs are still running (before the voice prompt), press and
   release the shock button. The display then shows the error code at the top and a 16-bit engineering code with extended
-  values at the bottom right. Here it showed `0x32` with `0003 1AD2 0010 0000`: the same numbers as Value 1–4 in the
+  values at the bottom right. Here it showed `0x32` with `0003 1AD2 0010 0000`: the same fields as Value 1–4 in the
   RescueLink report (see [docs/CHIP_MAP.md](docs/CHIP_MAP.md)).
 - **Clearing errors.** In diagnostic mode hold the shock button until the lights go out, then close the lid. If the cause
   is still there, the error comes back at the next lid test, which makes this a quick check after changing something.
@@ -239,14 +239,15 @@ should work too, but that has not been tried.
   paralleled 18650s deliver well over 100 A into a short: thin wires glow and the insulation burns right next to the
   cells, inside a closed case. Use a **15 A** automotive blade fuse (mini or ATO, 32 V): they are moderately slow and
   break short-circuit currents cleanly. The AED draws an estimated 4–6 A while charging the capacitor (290 shocks or
-  16 h of operation per 7.5 Ah pack, about 10 s per full charge), so 10 A leaves too little margin against repeated
+  16 h of operation per 7.5 Ah pack and about 10 s per full charge, by the battery specification in the 9146 manual), so 10 A leaves too little margin against repeated
   pulses. Solder the fuse in (no holder with spring contacts), as close to B+ as possible, wire of 0.75–1 mm² or
   thicker, and insulate it with heat shrink. Avoid fast glass 5×20 fuses.
 - **With the BMS bypassed nothing stops a deep discharge.** Once the AED starts beeping "battery low", it keeps draining
   the pack, faster than in standby. Recharge within days. If a group has dropped below about 2.5 V, do not fast-charge
   it; replacing the cells is the safer option.
 - **The AED may warn too late.** With zeroed counters and status `FF`, the AED's capacity model reaches "battery low"
-  only after about four years, and the AED keeps working down to 9 V. A Li-ion pack at 9 V is practically empty:
+  only after about four years of normal use (the original pack: 54 charges, 244 minutes and 1503 days brought the
+  model to zero, and the AED started beeping), and the AED keeps working down to 9 V. A Li-ion pack at 9 V is practically empty:
   a rescue (about 10 shocks and half an hour of operation) needs roughly 0.5 Ah, which means at least about 10.5 V at
   rest. Between that point and the first beep the AED can look fine for months. Recharge on a schedule (once a year
   is plenty for a 9 Ah pack) instead of waiting for the beep.

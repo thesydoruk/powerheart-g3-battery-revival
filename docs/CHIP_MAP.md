@@ -92,7 +92,7 @@ byte was `FF` ✓.
 | 12V Battery Capacity Remaining | calculated (formula above) |
 | Low Voltage During Charge | NV1 `0E–0F` |
 | Weight 1/2/3, Low Voltage Trip Counts (2380) | firmware constants |
-| Value 1–4 | snapshot of the last logged battery error, also shown in diagnostic mode: Value 1 = sub-code (`0x0003` with `0x32`, `0x0018` with `0x34`), Value 2 = remaining capacity, Value 3 = battery status |
+| Value 1–4 | snapshot of the battery data at the first battery error after the errors were last cleared, also shown in diagnostic mode: Value 1 = sub-code (`0x0003` with `0x32`, `0x0018` with `0x34`), Value 2 = remaining capacity, Value 3 = battery status |
 | Value C | `0x50` after lid tests, `0x70` after the monthly test ~ |
 | Test 7 | the battery test |
 
