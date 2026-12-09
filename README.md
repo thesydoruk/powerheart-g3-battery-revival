@@ -1,4 +1,4 @@
-# Powerheart G3 battery revival
+# 🔋 Powerheart G3 battery revival
 
 How to bring a Cardiac Science **Powerheart G3 / G3 Plus** AED battery pack back to life after replacing its cells:
 the memory chip inside the pack is rewritten with an Arduino so that the AED accepts the pack again.
@@ -8,7 +8,7 @@ the AED reject a rebuilt pack is a few bytes in a small memory chip. This reposi
 
 Українською: [README.uk.md](README.uk.md)
 
-> **Read this first.** An AED is a life-saving device. A rebuilt battery is not certified by anyone, and a mistake with
+> ⚠️ **Read this first.** An AED is a life-saving device. A rebuilt battery is not certified by anyone, and a mistake with
 > lithium cells can start a fire. Everything here is the result of experiments on **one** unit and is shared as-is,
 > with no guarantee. Use it at your own risk, test the device after the rebuild, and keep checking its self-test results.
 >
@@ -19,7 +19,7 @@ the AED reject a rebuilt pack is a few bytes in a small memory chip. This reposi
 > any certification and liability that comes with that is entirely yours. Check the laws of your country.
 > See also the [LICENSE](LICENSE) (MIT, provided "as is", without warranty of any kind).
 
-## What this was tested on
+## 🧪 What this was tested on
 
 | | |
 |---|---|
@@ -37,10 +37,10 @@ the AED reject a rebuilt pack is a few bytes in a small memory chip. This reposi
 Other packs may carry a different chip. The AED first probes for a chip with a 64-bit ROM and only then falls back to the
 DS2434 protocol, so newer original packs probably use another chip type. Run the `o` command of the sketch: if you get a
 valid ROM code instead of `FF FF FF FF FF FF FF FF`, your chip is not a DS2434 and this recipe does not apply as written.
-The bus sniffer ([Watching the bus](#watching-the-bus)) shows what your AED reads and writes; that is how the bus
+The bus sniffer ([Watching the bus](#-watching-the-bus)) shows what your AED reads and writes; that is how the bus
 protocol in the chip map was worked out.
 
-## What is verified and what is not
+## ✅ What is verified and what is not
 
 - Verified: with the chip state below the AED stops reporting "battery low" (error `0x32`, "Test 7 failed" in the
   self-test report) at lid-open self-tests, with the pack at 12.0 V and at 12.6 V. The AED also starts with the pack
@@ -49,16 +49,16 @@ protocol in the chip map was worked out.
 - Not yet observed: the weekly and monthly self-tests (which charge the capacitor) with the new chip state, and long-term
   behaviour. Check the AED self-test history after a week and after a month.
 
-## The key finding
+## 🔑 The key finding
 
 Page NV2 of the chip holds three usage counters and a **battery status byte** (address `26h`).
 The AED accepted the pack only with **status = `0xFF`** and zeroed counters. With `0x10`, `0x12`, `0x14`, `0x18`, `0x30`,
 `0x50`, `0x64`, `0x90` it kept reporting "battery low" even though it calculated 100 % remaining capacity; with `0x00` it treats
 the battery as fully depleted and goes silent.
 
-## Recipe
+## 🛠️ Recipe
 
-### 1. Replace the cells
+### 1. 🔋 Replace the cells
 
 Open the pack and replace the cells. Either fit four fresh LiSO₂ D cells (as original, non-rechargeable), or build a
 rechargeable pack. The example used here is nine Sony US18650VTC6 cells in 3S3P with a 3S 20 A balancing BMS (WH-375 type).
@@ -70,7 +70,7 @@ the board with two wires only: red to J1 (+12 V) and black to J3 (GND). Everythi
 
 <img src="docs/photos/battery-opened.jpg" width="420" alt="Opened AM9146-2 pack: four LiSO2 D cells and the battery board">
 
-> **Primary cells (LiSO₂) must never be charged.** If you fit LiSO₂ cells, do not install a charge socket and never
+> 🔥 **Primary cells (LiSO₂) must never be charged.** If you fit LiSO₂ cells, do not install a charge socket and never
 > connect a charger: charging a primary lithium cell can make it vent, burst or catch fire. The charger, the BMS, the
 > charge socket and the fuse belong to the Li-ion build only.
 
@@ -82,7 +82,7 @@ Keep the original battery board with its chip and contacts. How the board talks 
 
 ![Battery signals](docs/battery-board.svg)
 
-### 2. Connect the Arduino
+### 2. 🔌 Connect the Arduino
 
 Uno or Nano, 5 V. Install the **OneWire** library and flash [arduino/ds2434_tool](arduino/ds2434_tool/ds2434_tool.ino).
 The battery must be **out of the AED**. In the AED the chip is powered by the +5 V the AED puts on the fourth contact;
@@ -95,7 +95,7 @@ JP1 pads (check which is which with continuity).
 
 ![Arduino wiring](docs/wiring-arduino.svg)
 
-### 3. Back up the chip
+### 3. 💾 Back up the chip
 
 Open the serial monitor at **9600 baud** (line ending: newline) and send `d`. Save the whole output: it is your only way back.
 Send `o` as well: a DS2434 answers the ROM probe with all `FF`.
@@ -107,7 +107,7 @@ With Python and `pyserial` (`pip install pyserial`) a script does it for you. It
 python tools/backup.py COM7
 ```
 
-### 4. Write the "new battery" state
+### 4. ✍️ Write the "new battery" state
 
 Send these four commands one by one. Each write prints the page it read back and `VERIFY OK`.
 
@@ -142,16 +142,16 @@ python tools/flash.py COM7 --restore backups/20261207_120000.txt
 `--reference` writes the exact image shown above with today's date. `--restore` writes a backup back.
 `--date 2026-12-07` sets another date, `--yes` skips the question.
 
-### 5. Test
+### 5. 🩺 Test
 
 Disconnect the Arduino wires, insert the battery, wait a few seconds and open the lid. The AED should run its self-test
 without "battery low". With RescueLink (free from ZOLL) and the service cable you can read *Tools → Battery Information*
 and *Tools → AED Self-test History* to see what the AED thinks of the battery. More on the indicators, diagnostic
-mode and RescueLink: [Reading the AED's verdict](#reading-the-aeds-verdict).
+mode and RescueLink: [Reading the AED's verdict](#-reading-the-aeds-verdict).
 
-## Reading the AED's verdict
+## 🚦 Reading the AED's verdict
 
-### On the device
+### 💡 On the device
 
 - **Smartgauge** (the LEDs under the lid) and **Rescue Ready** (on the handle). With a rejected battery no Smartgauge LED
   was ever green, only the red one, and Rescue Ready was red. With the reference state from step 4 the Smartgauge LEDs
@@ -168,7 +168,7 @@ Diagnostic mode and both ways of clearing errors come from the support note *Cle
 (found on frankshospitalworkshop.com). By that note only a few minor errors are meant to be cleared this way
 (`0xE1`, `0xE2`, `0x93`, `0x90`, `0x66`); the rest should go to service. `0x32` is not on the list.
 
-### Self-test schedule (from the G3 manual)
+### 📅 Self-test schedule (from the G3 manual)
 
 | Test | What it covers |
 |---|---|
@@ -177,7 +177,7 @@ Diagnostic mode and both ways of clearing errors come from the support note *Cle
 | Monthly (every 28 days) | battery under load and a full charge of the capacitor |
 | Lid opened or closed | a quick test without load |
 
-### With RescueLink and MDLink
+### 💻 With RescueLink and MDLink
 
 - **Software.** RescueLink and MDLink v12.0 for the G3 family are free on ZOLL's
   [product materials page](https://www.zoll.com/en-us/education-and-resources/product-materials)
@@ -197,7 +197,7 @@ Diagnostic mode and both ways of clearing errors come from the support note *Cle
 - **Clearing errors.** By the same support note, pressing **Ctrl+F8** after the Self-test History has loaded clears the
   AED's errors. Then disconnect the cable and close the lid.
 
-## Watching the bus
+## 🔎 Watching the bus
 
 To see what your AED reads from the chip and writes to it (for example if your pack has a different chip), flash
 [arduino/ds2434_sniff](arduino/ds2434_sniff/ds2434_sniff.ino) and listen to the bus with the battery **in the AED**.
@@ -224,7 +224,7 @@ RESET 574us presence 116us B2 Read Registers @62[status] <- FC
 The sniffer was used on a 20 MHz Arduino. Its timing is derived from the clock frequency, so a standard 16 MHz board
 should work too, but that has not been tried.
 
-## Things that will bite you
+## 🪤 Things that will bite you
 
 - **Write the chip only with the battery out of the AED.** The AED reads the chip once when the battery is inserted,
   keeps NV2 in RAM and writes it back on every lid open/close, overwriting your changes.
@@ -263,7 +263,7 @@ should work too, but that has not been tried.
 - **Check the pack voltage every few months.** The AED may warn too late (see above), so a periodic check with a
   multimeter (battery out of the AED) shows the real self-discharge and tells you when to recharge before it beeps.
 
-## Files
+## 📁 Files
 
 | Path | What |
 |---|---|
@@ -277,7 +277,7 @@ should work too, but that has not been tried.
 | [docs/](docs) | Diagrams (SVG), English and Ukrainian (`*.uk.svg`) |
 | [docs/photos/](docs/photos) | Photos of the original pack: label, opened pack |
 
-## License
+## 📄 License
 
 MIT, see [LICENSE](LICENSE). Not affiliated with Cardiac Science, ZOLL, AMCO or Analog Devices; all trademarks belong to
 their owners.
