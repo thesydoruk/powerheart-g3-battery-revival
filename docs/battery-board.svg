@@ -22,7 +22,8 @@
   <text x="795" y="165" text-anchor="middle" fill="#2a3f8f" font-size="12">orig.: 4 × LiSO₂ D</text>
   <text x="795" y="185" text-anchor="middle" fill="#2a3f8f" font-size="12">12 V, 7.5 Ah</text>
   <text x="795" y="215" text-anchor="middle" fill="#2a3f8f" font-size="12">rebuild: 3S Li-ion</text>
-  <text x="795" y="235" text-anchor="middle" fill="#2a3f8f" font-size="12">+ 3S BMS</text>
+  <text x="795" y="235" text-anchor="middle" fill="#2a3f8f" font-size="12">to the AED via 15 A fuse</text>
+  <text x="795" y="255" text-anchor="middle" fill="#2a3f8f" font-size="12">BMS: charge path only</text>
 
   <!-- lines AED-board -->
   <g stroke-width="4">

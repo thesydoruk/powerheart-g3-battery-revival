@@ -22,7 +22,8 @@
   <text x="795" y="165" text-anchor="middle" fill="#2a3f8f" font-size="12">оригінал: 4 × LiSO₂ D</text>
   <text x="795" y="185" text-anchor="middle" fill="#2a3f8f" font-size="12">12 В, 7,5 А·год</text>
   <text x="795" y="215" text-anchor="middle" fill="#2a3f8f" font-size="12">заміна: Li-ion 3S</text>
-  <text x="795" y="235" text-anchor="middle" fill="#2a3f8f" font-size="12">+ BMS 3S</text>
+  <text x="795" y="235" text-anchor="middle" fill="#2a3f8f" font-size="12">через запобіжник 15 А</text>
+  <text x="795" y="255" text-anchor="middle" fill="#2a3f8f" font-size="12">BMS: лише заряд</text>
 
   <!-- lines AED-board -->
   <g stroke-width="4">

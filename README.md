@@ -31,6 +31,8 @@ the AED reject a rebuilt pack is a few bytes in a small memory chip. This reposi
 | Fuse | 15 A mini blade fuse (automotive, 32 V), soldered in at B+ |
 | Charger | 12.6 V CC/CV |
 
+<img src="docs/photos/battery-label.jpg" width="640" alt="Label of the AMCO AM9146-2 pack: LiSO2, 12 V, 7.5 Ah, replacement for Cardiac Science 9146-002">
+
 Other packs may carry a different chip. The AED first probes for a chip with a 64-bit ROM and only then falls back to the
 DS2434 protocol, so newer original packs probably use another chip type. Run the `o` command of the sketch: if you get a
 valid ROM code instead of `FF FF FF FF FF FF FF FF`, your chip is not a DS2434 and this recipe does not apply as written.
@@ -60,6 +62,11 @@ rechargeable pack. The example used here is nine Sony US18650VTC6 cells in 3S3P 
 The AED is powered **straight from the cells through a 15 A fuse**; the BMS sits only in the charge path, where it guards
 against overcharge and balances the groups. Why not through the BMS is explained in *Things that will bite you*.
 
+The original pack opened: four LiSO₂ D cells in foam spacers, and the battery board on the lid. The cells connect to
+the board with two wires only: red to J1 (+12 V) and black to J3 (GND). Everything else on the board stays as it is.
+
+<img src="docs/photos/battery-opened.jpg" width="420" alt="Opened AM9146-2 pack: four LiSO2 D cells and the battery board">
+
 > **Primary cells (LiSO₂) must never be charged.** If you fit LiSO₂ cells, do not install a charge socket and never
 > connect a charger: charging a primary lithium cell can make it vent, burst or catch fire. The charger, the BMS, the
 > charge socket and the fuse belong to the Li-ion build only.
@@ -77,6 +84,11 @@ Keep the original battery board with its chip and contacts. How the board talks 
 Uno or Nano, 5 V. Install the **OneWire** library and flash [arduino/ds2434_tool](arduino/ds2434_tool/ds2434_tool.ino).
 The battery must be **out of the AED**. In the AED the chip is powered by the +5 V the AED puts on the fourth contact;
 on the bench the Arduino has to supply those 5 V to the chip (VDD, pin 3).
+
+Where to connect: the chip sits on a small green board next to the contacts. Clip onto its legs, or use the matching
+JP1 pads (check which is which with continuity).
+
+![Battery board, annotated](docs/board-pinout.svg)
 
 ![Arduino wiring](docs/wiring-arduino.svg)
 
@@ -180,7 +192,8 @@ and *Tools → AED Self-test History* to see what the AED thinks of the battery.
 | [tools/backup.py](tools/backup.py) | Saves NV1 and NV2 to a backup file |
 | [tools/flash.py](tools/flash.py) | Writes the patched state or restores a backup, always backs up first |
 | [tools/serial_tool.py](tools/serial_tool.py) | Sends any single sketch command and logs the reply |
-| [docs/](docs) | Wiring diagrams (SVG), English and Ukrainian (`*.uk.svg`) |
+| [docs/](docs) | Diagrams (SVG), English and Ukrainian (`*.uk.svg`) |
+| [docs/photos/](docs/photos) | Photos of the original pack: label, opened pack |
 
 ## License
 

@@ -11,7 +11,7 @@ All multi-byte numbers are 16-bit, low byte first.
 |---|---|
 | Protocol | Dallas **DS2434** battery ID chip (the part in this pack is marked "DS2431") ✓ |
 | ROM | none: Read ROM `33h` and Search ROM return all `FF`; function commands follow the reset directly ✓ |
-| Package | TO-92: pin 1 GND, pin 2 DQ, pin 3 VDD (DS2434 datasheet) |
+| Package | TO-92: pin 1 GND, pin 2 DQ, pin 3 VDD (DS2434 datasheet). On this board: left to right with the flat marked side facing you, see the [annotated board photo](board-pinout.svg) |
 | Power | +5 V supplied by the AED through the fourth battery contact; on the bench the Arduino must supply VDD ✓ |
 | ID register `80h–81h` | `53 44` ("DS") ✓ |
 
